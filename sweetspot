@@ -1,0 +1,67 @@
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local player = Players.LocalPlayer
+
+if player.Name ~= "F04R_Brtsk" then return end
+
+local isOn = false
+
+-- Function to find SweetSpot and Handle inside the Bat tool
+local function getSweetSpotAndHandle()
+	local bat = player.Character and player.Character:FindFirstChild("Bat") or player.Backpack:FindFirstChild("Bat")
+	if bat and bat:FindFirstChild("SweetSpot") and bat:FindFirstChild("Handle") then
+		return bat.SweetSpot, bat.Handle
+	end
+	return nil, nil
+end
+
+-- GUI setup
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "ToggleUI"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = player:WaitForChild("PlayerGui")
+
+local toggleButton = Instance.new("TextButton")
+toggleButton.Size = UDim2.new(0, 100, 0, 50)
+toggleButton.Position = UDim2.new(0, 10, 0, 10)
+toggleButton.Text = "OFF"
+toggleButton.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+toggleButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+toggleButton.Font = Enum.Font.SourceSansBold
+toggleButton.TextSize = 24
+toggleButton.Parent = screenGui
+
+-- These are the local positions relative to the Handle's CFrame
+local ON_OFFSET = CFrame.new(-0.017, 1.616, 13.83)
+local OFF_OFFSET = CFrame.new(-1.802, 1.616, 13.83)
+
+-- Toggle logic
+local function updateToggle()
+	local sweetSpot, handle = getSweetSpotAndHandle()
+	if not sweetSpot or not handle then return end
+
+	isOn = not isOn
+
+	if isOn then
+		toggleButton.Text = "ON"
+		toggleButton.BackgroundColor3 = Color3.fromRGB(0, 255, 0)
+		sweetSpot.Size = Vector3.new(1.4, 1.4, 6)
+		sweetSpot.CFrame = handle.CFrame * ON_OFFSET
+	else
+		toggleButton.Text = "OFF"
+		toggleButton.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+		sweetSpot.Size = Vector3.new(1.2, 1.2, 0.332)
+		sweetSpot.CFrame = handle.CFrame * OFF_OFFSET
+	end
+end
+
+-- Toggle on E key
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+	if gameProcessed then return end
+	if input.KeyCode == Enum.KeyCode.E then
+		updateToggle()
+	end
+end)
+
+-- Toggle on button click
+toggleButton.MouseButton1Click:Connect(updateToggle)
